@@ -1,0 +1,173 @@
+﻿/**
+ * Connect2Form Settings Styles
+ *
+ * @package Connect2Form
+ * @since 1.0.0
+ */
+
+/* Tabbed Interface Styles */
+.nav-tab-wrapper {
+	margin-bottom: 20px;
+}
+
+.tab-content {
+	background: #fff;
+	padding: 20px;
+	border: 1px solid #ccd0d4;
+	border-top: none;
+}
+
+.connect2form-settings-section {
+	margin-bottom: 30px;
+}
+
+.connect2form-settings-section h2 {
+	margin-top: 0;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #eee;
+}
+
+.form-table th {
+	width: 200px;
+	padding: 20px 10px 20px 0;
+}
+
+.form-table td {
+	padding: 15px 10px;
+}
+
+/* Maintenance Tools Styles */
+.maintenance-tools {
+	margin: 20px 0;
+}
+
+.maintenance-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 15px 0;
+}
+
+.maintenance-buttons .button {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 150px;
+	justify-content: center;
+	padding: 8px 12px;
+}
+
+.maintenance-buttons .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.maintenance-results {
+	margin-top: 20px;
+	padding: 15px;
+	background: #f9f9f9;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+}
+
+.maintenance-results h4 {
+	margin-top: 0;
+	color: #23282d;
+}
+
+.maintenance-results .notice {
+	margin: 10px 0;
+}
+
+.maintenance-results ul {
+	margin: 10px 0;
+	padding-left: 20px;
+}
+
+.maintenance-results li {
+	margin: 5px 0;
+}
+
+#maintenance-output {
+	background: #fff;
+	padding: 10px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	min-height: 50px;
+	font-family: monospace;
+	font-size: 12px;
+	white-space: pre-wrap;
+}
+
+.maintenance-success {
+	color: #46b450;
+}
+
+.maintenance-error {
+	color: #dc3232;
+}
+
+.maintenance-warning {
+	color: #ffb900;
+}
+
+/* Settings Form Styles */
+.connect2form-settings-section .form-table {
+	margin-top: 0;
+}
+
+.connect2form-settings-section .form-table th {
+	font-weight: 600;
+}
+
+.connect2form-settings-section .form-table td p.description {
+	margin: 5px 0 0 0;
+	font-style: italic;
+	color: #666;
+}
+
+/* Custom CSS Textarea */
+.large-text.code {
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+/* Button Styles */
+.maintenance-buttons .button:hover {
+	background: #f0f0f1;
+	border-color: #8c8f94;
+}
+
+.maintenance-buttons .button:focus {
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+/* Animation for loading spinners */
+@keyframes rotation {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+@media (max-width: 768px) {
+	.maintenance-buttons {
+		flex-direction: column;
+	}
+	
+	.maintenance-buttons .button {
+		justify-content: center;
+	}
+	
+	.form-table th,
+	.form-table td {
+		display: block;
+		width: 100%;
+		padding: 10px 0;
+	}
+	
+	.form-table th {
+		font-weight: 600;
+		margin-bottom: 5px;
+	}
+}
+

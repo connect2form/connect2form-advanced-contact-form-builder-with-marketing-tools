@@ -1,0 +1,455 @@
+﻿/* Connect2Form Preview Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    line-height: 1.6;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.preview-header {
+    background: linear-gradient(135deg, #2271b1 0%, #1e5a8a 100%);
+    padding: 40px 20px;
+    margin: 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.preview-header h1 {
+    margin: 0 0 10px 0;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.preview-header p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 18px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    margin-top: 10px;
+}
+
+.form-preview-container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 50px;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+.form-preview-container::before {
+    content: "PREVIEW MODE - Form will not submit";
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fbbf24;
+    color: #78350f;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 20px rgba(251, 191, 36, 0.7);
+    }
+}
+
+.preview-actions {
+    text-align: center;
+    margin: 30px auto 60px;
+    padding: 30px;
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+
+.preview-actions a,
+.preview-actions button {
+    margin: 0 10px;
+}
+
+.preview-actions .button {
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.preview-actions .button-primary {
+    background: linear-gradient(135deg, #2271b1 0%, #1e5a8a 100%);
+    border-color: #2271b1;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(34, 113, 177, 0.3);
+}
+
+.preview-actions .button-primary:hover {
+    background: linear-gradient(135deg, #1e5a8a 0%, #135078 100%);
+    border-color: #1e5a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(34, 113, 177, 0.4);
+}
+
+.preview-actions .button {
+    background: #fff;
+    border: 2px solid #dcdcde;
+    color: #2c3338;
+}
+
+.preview-actions .button:hover {
+    background: #f6f7f7;
+    border-color: #8c8f94;
+    transform: translateY(-2px);
+}
+
+.preview-actions .close-preview-btn {
+    background: #fff;
+    border: 2px solid #d63638;
+    color: #d63638;
+}
+
+.preview-actions .close-preview-btn:hover {
+    background: #d63638;
+    color: #fff;
+}
+
+/* Form styles for preview */
+.connect2form-form {
+    max-width: 100%;
+}
+
+.connect2form-field {
+    margin-bottom: 25px;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.connect2form-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #1d2327;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+}
+
+.connect2form-field input[type="text"],
+.connect2form-field input[type="email"],
+.connect2form-field input[type="number"],
+.connect2form-field input[type="tel"],
+.connect2form-field input[type="date"],
+.connect2form-field textarea,
+.connect2form-field select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e1e4e8;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.5;
+    background: #fafbfc;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.connect2form-field input[type="text"]:focus,
+.connect2form-field input[type="email"]:focus,
+.connect2form-field input[type="number"]:focus,
+.connect2form-field input[type="tel"]:focus,
+.connect2form-field input[type="date"]:focus,
+.connect2form-field textarea:focus,
+.connect2form-field select:focus {
+    outline: none;
+    border-color: #2271b1;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.1);
+    transform: translateY(-1px);
+}
+
+.connect2form-field textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* Required asterisk is now added directly in the HTML, not via CSS */
+/* .connect2form-field.required label::after {
+    content: " *";
+    color: #d63638;
+    font-weight: 700;
+} */
+
+.connect2form-field .description {
+    font-size: 13px;
+    color: #666;
+    margin-top: 6px;
+    font-style: italic;
+}
+
+.connect2form-submit-wrapper {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #f0f0f1;
+}
+
+.connect2form-submit {
+    background: linear-gradient(135deg, #2271b1 0%, #1e5a8a 100%);
+    border: none;
+    color: #fff;
+    padding: 16px 48px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(34, 113, 177, 0.3);
+    letter-spacing: 0.5px;
+}
+
+.connect2form-submit:hover {
+    background: linear-gradient(135deg, #1e5a8a 0%, #135078 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(34, 113, 177, 0.4);
+}
+
+.connect2form-submit:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(34, 113, 177, 0.3);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    body {
+        padding: 0;
+    }
+    
+    .preview-header {
+        padding: 30px 15px;
+    }
+    
+    .preview-header h1 {
+        font-size: 24px;
+    }
+    
+    .preview-header p {
+        font-size: 14px;
+        padding: 6px 16px;
+    }
+    
+    .form-preview-container {
+        margin: 30px 15px;
+        padding: 30px 20px;
+        border-radius: 12px;
+    }
+    
+    .form-preview-container::before {
+        font-size: 11px;
+        padding: 5px 15px;
+        top: -12px;
+    }
+    
+    .preview-actions {
+        margin: 20px 15px 40px;
+        padding: 20px 15px;
+        border-radius: 12px;
+    }
+    
+    .preview-actions .button {
+        display: block;
+        margin: 10px 0;
+        text-align: center;
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 15px;
+    }
+    
+    .connect2form-field input[type="text"],
+    .connect2form-field input[type="email"],
+    .connect2form-field input[type="number"],
+    .connect2form-field input[type="tel"],
+    .connect2form-field input[type="date"],
+    .connect2form-field textarea,
+    .connect2form-field select {
+        padding: 12px 14px;
+        font-size: 16px; /* Prevent zoom on iOS */
+    }
+    
+    .connect2form-submit {
+        width: 100%;
+        padding: 14px 32px;
+        font-size: 16px;
+    }
+}
+
+/* =====================================================
+   FIELD SIZE STYLES
+   ===================================================== */
+
+/* Small field size */
+.connect2form-field.field-size-small input[type="text"],
+.connect2form-field.field-size-small input[type="email"],
+.connect2form-field.field-size-small input[type="phone"],
+.connect2form-field.field-size-small input[type="number"],
+.connect2form-field.field-size-small input[type="date"],
+.connect2form-field.field-size-small select,
+.connect2form-field.field-size-small textarea,
+.connect2form-field input.field-size-small,
+.connect2form-field select.field-size-small,
+.connect2form-field textarea.field-size-small {
+    max-width: 300px;
+}
+
+/* Medium field size (default) */
+.connect2form-field.field-size-medium input[type="text"],
+.connect2form-field.field-size-medium input[type="email"],
+.connect2form-field.field-size-medium input[type="phone"],
+.connect2form-field.field-size-medium input[type="number"],
+.connect2form-field.field-size-medium input[type="date"],
+.connect2form-field.field-size-medium select,
+.connect2form-field.field-size-medium textarea,
+.connect2form-field input.field-size-medium,
+.connect2form-field select.field-size-medium,
+.connect2form-field textarea.field-size-medium {
+    max-width: 500px;
+}
+
+/* Large field size */
+.connect2form-field.field-size-large input[type="text"],
+.connect2form-field.field-size-large input[type="email"],
+.connect2form-field.field-size-large input[type="phone"],
+.connect2form-field.field-size-large input[type="number"],
+.connect2form-field.field-size-large input[type="date"],
+.connect2form-field.field-size-large select,
+.connect2form-field.field-size-large textarea,
+.connect2form-field input.field-size-large,
+.connect2form-field select.field-size-large,
+.connect2form-field textarea.field-size-large {
+    max-width: 100%;
+}
+
+/* =====================================================
+   FIELD LAYOUT STYLES
+   ===================================================== */
+
+/* Form wrapper to support inline layouts */
+.connect2form-form-wrapper form {
+    font-size: 0; /* Remove whitespace between inline-block elements */
+}
+
+.connect2form-form-wrapper .connect2form-field {
+    font-size: 14px; /* Reset font size for field content */
+}
+
+.connect2form-form-wrapper .connect2form-field label {
+    font-size: 16px; /* Ensure label text is visible */
+}
+
+.connect2form-form-wrapper .connect2form-field input,
+.connect2form-form-wrapper .connect2form-field select,
+.connect2form-form-wrapper .connect2form-field textarea {
+    font-size: 14px; /* Ensure input text is visible */
+}
+
+/* Single column layout (default) */
+.connect2form-field.layout-single {
+    width: 100%;
+}
+
+/* Two column layout */
+.connect2form-field.layout-two-columns {
+    width: calc(50% - 10px);
+    display: inline-block;
+    vertical-align: top;
+    margin-right: 20px;
+    box-sizing: border-box;
+}
+
+.connect2form-field.layout-two-columns:nth-child(2n) {
+    margin-right: 0;
+}
+
+/* Clear floats after two-column fields */
+.connect2form-field.layout-two-columns:nth-child(2n)::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* Three column layout */
+.connect2form-field.layout-three-columns {
+    width: calc(33.333% - 13.33px);
+    display: inline-block;
+    vertical-align: top;
+    margin-right: 20px;
+}
+
+.connect2form-field.layout-three-columns:nth-child(3n) {
+    margin-right: 0;
+}
+
+/* Responsive adjustments for layouts in preview */
+@media (max-width: 768px) {
+    .connect2form-field.layout-two-columns,
+    .connect2form-field.layout-three-columns {
+        width: 100%;
+        margin-right: 0;
+    }
+    
+    .connect2form-field.field-size-small input,
+    .connect2form-field.field-size-small select,
+    .connect2form-field.field-size-small textarea,
+    .connect2form-field.field-size-medium input,
+    .connect2form-field.field-size-medium select,
+    .connect2form-field.field-size-medium textarea {
+        max-width: 100%;
+    }
+}
+
+/* =====================================================
+   CONDITIONAL LOGIC - Hidden fields
+   ===================================================== */
+
+.connect2form-field[data-conditional="true"] {
+    display: none !important;
+}
+
+.connect2form-field[data-conditional="true"].connect2form-field-visible {
+    display: block !important;
+}
+

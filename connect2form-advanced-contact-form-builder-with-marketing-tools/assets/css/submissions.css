@@ -1,0 +1,325 @@
+﻿/**
+ * Connect2Form Submissions List Table Styles
+ * Enhanced UI/UX for better readability and usability
+ */
+
+/* Form Badge Styling */
+.connect2form-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Submission ID Link */
+.submission-id-link {
+    text-decoration: none;
+    color: #2271b1;
+    font-weight: 600;
+}
+
+.submission-id-link:hover {
+    color: #135e96;
+}
+
+/* Submission Date Styling */
+.submission-date strong {
+    color: #1d2327;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.submission-date small {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Submission Summary */
+.submission-summary {
+    font-size: 13px;
+    color: #50575e;
+    line-height: 1.6;
+}
+
+/* Field Value Styling */
+.submission-email,
+.submission-phone,
+.submission-url {
+    text-decoration: none;
+    color: #2271b1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.submission-email:hover,
+.submission-phone:hover,
+.submission-url:hover {
+    color: #135e96;
+    text-decoration: underline;
+}
+
+.submission-textarea {
+    max-width: 300px;
+    line-height: 1.5;
+    color: #50575e;
+}
+
+.submission-option {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #f0f0f1;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #1d2327;
+}
+
+/* Inline Actions */
+.connect2form-inline-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.connect2form-inline-actions .button-small {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.connect2form-inline-actions .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 1;
+}
+
+/* Table Row Hover Effect */
+.wp-list-table tbody tr:hover {
+    background-color: #f6f7f7;
+}
+
+/* Table Header Icons */
+.wp-list-table th .dashicons {
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+/* Responsive Table */
+@media screen and (max-width: 782px) {
+    .connect2form-inline-actions {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .connect2form-inline-actions .button-small {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .submission-summary {
+        font-size: 12px;
+    }
+}
+
+/* Enhanced Note Styling */
+.submissions-note {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 15px 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    border-left: 4px solid #5a67d8;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+.submissions-note strong {
+    font-weight: 600;
+}
+
+/* Export Button */
+.connect2form-export-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 10px;
+}
+
+.connect2form-export-btn .dashicons {
+    font-size: 16px;
+}
+
+/* Status Indicators */
+.submission-status {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.submission-status.new {
+    background: #00a32a;
+    box-shadow: 0 0 0 3px rgba(0, 163, 42, 0.2);
+}
+
+.submission-status.read {
+    background: #ddd;
+}
+
+/* Empty State */
+.connect2form-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #646970;
+}
+
+.connect2form-empty-state .dashicons {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: #ddd;
+    margin-bottom: 20px;
+}
+
+.connect2form-empty-state h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #1d2327;
+}
+
+/* Loading State */
+.connect2form-loading {
+    text-align: center;
+    padding: 40px;
+}
+
+.connect2form-loading .spinner {
+    float: none;
+    margin: 0 auto 20px;
+}
+
+/* File Links in Table */
+.submission-file-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: #f0f0f1;
+    border-radius: 3px;
+    text-decoration: none;
+    color: #2271b1;
+    font-size: 12px;
+}
+
+.submission-file-link:hover {
+    background: #e0e0e1;
+    color: #135e96;
+}
+
+.submission-file-link .dashicons {
+    font-size: 14px;
+}
+
+/* Better Column Alignment */
+.wp-list-table .column-id {
+    width: 80px;
+}
+
+.wp-list-table .column-date {
+    width: 180px;
+}
+
+.wp-list-table .column-form_id {
+    width: 150px;
+}
+
+.wp-list-table .column-summary {
+    min-width: 300px;
+}
+
+.wp-list-table .column-actions {
+    width: 140px;
+    text-align: right;
+}
+
+/* Better Checkbox Styling */
+.wp-list-table .check-column {
+    width: 2.2em;
+    padding: 8px 0 0 3px;
+    vertical-align: middle;
+}
+
+/* Improved Bulk Actions Bar */
+.tablenav {
+    margin: 15px 0;
+}
+
+.tablenav-pages {
+    margin: 0;
+}
+
+/* Search Box Styling */
+.search-box {
+    margin-bottom: 0;
+}
+
+.search-box input[type="search"] {
+    margin-right: 4px;
+}
+
+/* Pagination Improvements */
+.tablenav-pages .pagination-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tablenav-pages .pagination-links .button {
+    min-width: 32px;
+    text-align: center;
+}
+
+/* Improved Filter Dropdowns */
+#posts-filter select {
+    margin-right: 8px;
+}
+
+/* Action Links Hover */
+.row-actions {
+    color: #787c82;
+}
+
+.row-actions span {
+    margin: 0;
+}
+
+.row-actions a {
+    color: #2271b1;
+    text-decoration: none;
+}
+
+.row-actions a:hover {
+    color: #135e96;
+}
+
+.row-actions .delete a {
+    color: #d63638;
+}
+
+.row-actions .delete a:hover {
+    color: #b32d2e;
+}
+
+

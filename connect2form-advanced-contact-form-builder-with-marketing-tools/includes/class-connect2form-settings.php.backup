@@ -1,0 +1,1244 @@
+<?php
+/**
+ * Class Connect2Form_Settings
+ * Handles the plugin's global settings
+ *
+ * @package Connect2Form
+ * @since    1.0.0
+ */
+
+// phpcs:disable WordPress.WP.I18n.MissingTranslatorsComment
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+
+/**
+ * Connect2Form Settings Class
+ *
+ * Handles the plugin's global settings
+ *
+ * @since    1.0.0
+ */
+class Connect2Form_Settings {
+	/**
+	 * Initialize the settings
+	 *
+	 * @since    1.0.0
+	 */
+	public function __construct() {
+		// Include all settings files
+		$this->include_settings_files();
+		
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+	}
+
+	/**
+	 * Include all settings files
+	 *
+	 * @since    1.0.0
+	 */
+	private function include_settings_files() {
+		$settings_files = array(
+			'antispam-settings.php',
+			'recaptcha-settings.php',
+			'data-settings.php',
+			'security-settings.php',
+			'performance-settings.php',
+			'appearance-settings.php',
+			'maintenance-settings.php'
+		);
+
+		foreach ( $settings_files as $file ) {
+			$file_path = plugin_dir_path( __FILE__ ) . 'settings/' . $file;
+			if ( file_exists( $file_path ) ) {
+				require_once $file_path;
+			}
+		}
+	}
+
+	/**
+	 * Register plugin settings
+	 *
+	 * @since    1.0.0
+	 */
+	public function register_settings() {
+		// Existing settings
+		register_setting( 'connect2form_settings', 'connect2form_antispam_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_antispam_settings' ),
+		) );
+
+		register_setting( 'connect2form_settings', 'connect2form_recaptcha_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_recaptcha_settings' ),
+		) );
+
+		// New settings groups
+		register_setting( 'connect2form_settings', 'connect2form_data_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_data_settings' ),
+		) );
+
+		register_setting( 'connect2form_settings', 'connect2form_security_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_security_settings' ),
+		) );
+
+		register_setting( 'connect2form_settings', 'connect2form_performance_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_performance_settings' ),
+		) );
+
+		register_setting( 'connect2form_settings', 'connect2form_appearance_settings', array(
+			'type'              => 'array',
+			'sanitize_callback' => array( $this, 'sanitize_appearance_settings' ),
+		) );
+
+
+
+		add_settings_section(
+			'connect2form_antispam_section',
+			__('Anti-Spam Protection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_antispam_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_recaptcha_section',
+			__('Google reCAPTCHA Settings', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_recaptcha_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_data_section',
+			__('Data Management & Privacy', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_data_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_security_section',
+			__('Security & Spam Protection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_security_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_performance_section',
+			__('Performance & Optimization', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_performance_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_appearance_section',
+			__('Appearance & Behavior', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_appearance_section' ),
+			'connect2form_settings'
+		);
+
+		add_settings_section(
+			'connect2form_maintenance_section',
+			__('Maintenance Tools', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_maintenance_section' ),
+			'connect2form_settings'
+		);
+
+
+
+		// Honeypot settings.
+		add_settings_field(
+			'enable_honeypot',
+			__('Enable Anti-spam Honeypot', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_honeypot_field' ),
+			'connect2form_settings',
+			'connect2form_antispam_section'
+		);
+
+		add_settings_field(
+			'honeypot_action',
+			__('Honeypot Action', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_honeypot_action_field' ),
+			'connect2form_settings',
+			'connect2form_antispam_section'
+		);
+
+		// reCAPTCHA settings.
+		add_settings_field(
+			'recaptcha_type',
+			__('reCAPTCHA Type', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_recaptcha_type_field' ),
+			'connect2form_settings',
+			'connect2form_recaptcha_section'
+		);
+
+		add_settings_field(
+			'recaptcha_site_key',
+			__('Site Key', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_recaptcha_site_key_field' ),
+			'connect2form_settings',
+			'connect2form_recaptcha_section'
+		);
+
+		add_settings_field(
+			'recaptcha_secret_key',
+			__('Secret Key', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_recaptcha_secret_key_field' ),
+			'connect2form_settings',
+			'connect2form_recaptcha_section'
+		);
+
+		// Data Management settings
+		add_settings_field(
+			'delete_data_on_uninstall',
+			__('Delete Data on Plugin Uninstall', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_delete_data_field' ),
+			'connect2form_settings',
+			'connect2form_data_section'
+		);
+
+		add_settings_field(
+			'auto_delete_submissions',
+			__('Auto-delete Submissions After', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_auto_delete_field' ),
+			'connect2form_settings',
+			'connect2form_data_section'
+		);
+
+		add_settings_field(
+			'gdpr_compliance',
+			__('GDPR Compliance Mode', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_gdpr_compliance_field' ),
+			'connect2form_settings',
+			'connect2form_data_section'
+		);
+
+		// Security settings
+		add_settings_field(
+			'rate_limiting',
+			__('Rate Limiting (requests per hour)', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_rate_limiting_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'ip_blocking',
+			__('IP Blocking', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_ip_blocking_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'akismet_integration',
+			__('Akismet Integration', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_akismet_integration_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'custom_spam_rules',
+			__('Custom Spam Detection Rules', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_custom_spam_rules_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'file_upload_security',
+			__('File Upload Security Level', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_file_upload_security_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'block_suspicious_agents',
+			__('Block Suspicious User Agents', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_block_suspicious_agents_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		add_settings_field(
+			'enable_csrf_protection',
+			__('Enable CSRF Protection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_csrf_protection_field' ),
+			'connect2form_settings',
+			'connect2form_security_section'
+		);
+
+		// Performance settings
+		add_settings_field(
+			'enable_caching',
+			__('Enable Caching', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_enable_caching_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'cache_duration',
+			__('Cache Duration', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_cache_duration_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'lazy_load_assets',
+			__('Lazy Load Form Assets', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_lazy_load_assets_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'minify_assets',
+			__('Minify CSS/JS', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_minify_assets_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'database_optimization',
+			__('Database Query Optimization', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_database_optimization_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'memory_limit',
+			__('Memory Usage Limit', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_memory_limit_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		add_settings_field(
+			'enable_debug_mode',
+			__('Enable Debug Mode', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_debug_mode_field' ),
+			'connect2form_settings',
+			'connect2form_performance_section'
+		);
+
+		// Appearance settings
+		add_settings_field(
+			'disable_assets_non_form_pages',
+			__('Disable CSS/JS on Non-Form Pages', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_disable_assets_field' ),
+			'connect2form_settings',
+			'connect2form_appearance_section'
+		);
+
+		add_settings_field(
+			'custom_css',
+			__('Custom CSS Injection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_custom_css_field' ),
+			'connect2form_settings',
+			'connect2form_appearance_section'
+		);
+
+		// Maintenance tools (these will be buttons, not settings fields)
+		add_settings_field(
+			'maintenance_tools',
+			__('Maintenance Tools', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			array( $this, 'render_maintenance_tools_field' ),
+			'connect2form_settings',
+			'connect2form_maintenance_section'
+		);
+	}
+
+	/**
+	 * Render the anti-spam section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_antispam_section() {
+		printf( '<p>%s</p>', esc_html__('Configure anti-spam protection settings for your forms.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the reCAPTCHA section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_recaptcha_section() {
+		printf( '<p>%s</p>', esc_html__('Configure Google reCAPTCHA settings. You can get your Site Key and Secret Key from the Google reCAPTCHA admin console.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+		printf( '<p><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>', esc_url( 'https://www.google.com/recaptcha/admin' ), esc_html__('Get reCAPTCHA Keys', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the data management section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_data_section() {
+		printf( '<p>%s</p>', esc_html__('Configure data retention, privacy settings, and GDPR compliance options.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the security section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_security_section() {
+		printf( '<p>%s</p>', esc_html__('Configure advanced security settings, rate limiting, IP blocking, and spam protection.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the performance section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_performance_section() {
+		printf( '<p>%s</p>', esc_html__('Optimize plugin performance with caching, asset optimization, and database tuning.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the appearance section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_appearance_section() {
+		printf( '<p>%s</p>', esc_html__('Customize form appearance, behavior, and asset loading preferences.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+	/**
+	 * Render the maintenance section description
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_maintenance_section() {
+		printf( '<p>%s</p>', esc_html__('Use maintenance tools to clean up data, optimize performance, and manage plugin health.', 'connect2form-advanced-contact-form-builder-with-marketing-tools') );
+	}
+
+
+
+	/**
+	 * Render the honeypot enable field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_honeypot_field() {
+		$options = get_option( 'connect2form_antispam_settings', array() );
+		$enabled = isset( $options['enable_honeypot'] ) ? $options['enable_honeypot'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_antispam_settings[enable_honeypot]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable honeypot spam protection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('The honeypot technique adds an invisible field to your forms that should be left empty. Since automated bots typically fill all fields, this helps identify and block spam submissions.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the honeypot action field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_honeypot_action_field() {
+		$options = get_option( 'connect2form_antispam_settings', array() );
+		$action   = isset( $options['honeypot_action'] ) ? $options['honeypot_action'] : 'mark_spam';
+		?>
+		<select name="connect2form_antispam_settings[honeypot_action]">
+			<option value="mark_spam" <?php selected( $action, 'mark_spam' ); ?>>
+				<?php esc_html_e('Create an entry and mark it as spam', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+			<option value="discard" <?php selected( $action, 'discard' ); ?>>
+				<?php esc_html_e('Do not create an entry', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Render the reCAPTCHA type field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_recaptcha_type_field() {
+		$options = get_option( 'connect2form_recaptcha_settings', array() );
+		$type    = isset( $options['recaptcha_type'] ) ? $options['recaptcha_type'] : 'v2_checkbox';
+		?>
+		<select name="connect2form_recaptcha_settings[recaptcha_type]">
+			<option value="v2_checkbox" <?php selected( $type, 'v2_checkbox' ); ?>>
+				<?php esc_html_e('reCAPTCHA v2 Checkbox', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+			<option value="v2_invisible" <?php selected( $type, 'v2_invisible' ); ?>>
+				<?php esc_html_e('reCAPTCHA v2 Invisible', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+			<option value="v3" <?php selected( $type, 'v3' ); ?>>
+				<?php esc_html_e('reCAPTCHA v3', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Render the reCAPTCHA site key field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_recaptcha_site_key_field() {
+		$options  = get_option( 'connect2form_recaptcha_settings', array() );
+		$site_key = isset( $options['site_key'] ) ? $options['site_key'] : '';
+		?>
+		<input type="text" name="connect2form_recaptcha_settings[site_key]" value="<?php echo esc_attr( $site_key ); ?>" class="regular-text">
+		<?php
+	}
+
+	/**
+	 * Render the reCAPTCHA secret key field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_recaptcha_secret_key_field() {
+		$options   = get_option( 'connect2form_recaptcha_settings', array() );
+		$secret_key = isset( $options['secret_key'] ) ? $options['secret_key'] : '';
+		?>
+		<input type="password" name="connect2form_recaptcha_settings[secret_key]" value="<?php echo esc_attr( $secret_key ); ?>" class="regular-text">
+		<?php
+	}
+
+	/**
+	 * Sanitize the anti-spam settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_antispam_settings( $input ) {
+		$sanitized = array();
+		$sanitized['enable_honeypot'] = isset( $input['enable_honeypot'] ) ? (bool) $input['enable_honeypot'] : false;
+		$sanitized['honeypot_action'] = isset( $input['honeypot_action'] ) && in_array( $input['honeypot_action'], array( 'mark_spam', 'discard' ), true )
+			? $input['honeypot_action']
+			: 'mark_spam';
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize the reCAPTCHA settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_recaptcha_settings( $input ) {
+		$sanitized = array();
+		$sanitized['recaptcha_type'] = isset( $input['recaptcha_type'] ) && in_array( $input['recaptcha_type'], array( 'v2_checkbox', 'v2_invisible', 'v3' ), true )
+			? $input['recaptcha_type']
+			: 'v2_checkbox';
+		$sanitized['site_key']   = isset( $input['site_key'] ) ? sanitize_text_field( $input['site_key'] ) : '';
+		$sanitized['secret_key'] = isset( $input['secret_key'] ) ? sanitize_text_field( $input['secret_key'] ) : '';
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize the data management settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_data_settings( $input ) {
+		$sanitized = array();
+		$sanitized['delete_data_on_uninstall'] = isset( $input['delete_data_on_uninstall'] ) ? (bool) $input['delete_data_on_uninstall'] : false;
+		$sanitized['auto_delete_submissions'] = isset( $input['auto_delete_submissions'] ) ? absint( $input['auto_delete_submissions'] ) : 0;
+		$sanitized['gdpr_compliance'] = isset( $input['gdpr_compliance'] ) ? (bool) $input['gdpr_compliance'] : false;
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize the security settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_security_settings( $input ) {
+		$sanitized = array();
+		$sanitized['rate_limiting'] = isset( $input['rate_limiting'] ) ? absint( $input['rate_limiting'] ) : 50;
+		$sanitized['ip_blocking'] = isset( $input['ip_blocking'] ) ? sanitize_textarea_field( $input['ip_blocking'] ) : '';
+		$sanitized['akismet_integration'] = isset( $input['akismet_integration'] ) ? (bool) $input['akismet_integration'] : false;
+		$sanitized['custom_spam_rules'] = isset( $input['custom_spam_rules'] ) ? sanitize_textarea_field( $input['custom_spam_rules'] ) : '';
+		$sanitized['file_upload_security'] = isset( $input['file_upload_security'] ) && in_array( $input['file_upload_security'], array( 'strict', 'moderate', 'lenient' ), true )
+			? $input['file_upload_security']
+			: 'moderate';
+		$sanitized['block_suspicious_agents'] = isset( $input['block_suspicious_agents'] ) ? (bool) $input['block_suspicious_agents'] : false;
+		$sanitized['enable_csrf_protection'] = isset( $input['enable_csrf_protection'] ) ? (bool) $input['enable_csrf_protection'] : true;
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize the performance settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_performance_settings( $input ) {
+		$sanitized = array();
+		$sanitized['enable_caching'] = isset( $input['enable_caching'] ) ? (bool) $input['enable_caching'] : false;
+		$sanitized['cache_duration'] = isset( $input['cache_duration'] ) ? absint( $input['cache_duration'] ) : 60;
+		$sanitized['cache_duration_unit'] = isset( $input['cache_duration_unit'] ) && in_array( $input['cache_duration_unit'], array( 'minutes', 'hours' ), true )
+			? $input['cache_duration_unit']
+			: 'minutes';
+		$sanitized['lazy_load_assets'] = isset( $input['lazy_load_assets'] ) ? (bool) $input['lazy_load_assets'] : false;
+		$sanitized['minify_assets'] = isset( $input['minify_assets'] ) ? (bool) $input['minify_assets'] : false;
+		$sanitized['database_optimization'] = isset( $input['database_optimization'] ) ? (bool) $input['database_optimization'] : false;
+		$sanitized['memory_limit'] = isset( $input['memory_limit'] ) ? absint( $input['memory_limit'] ) : 128;
+		$sanitized['memory_limit_unit'] = isset( $input['memory_limit_unit'] ) && in_array( $input['memory_limit_unit'], array( 'MB', 'GB' ), true )
+			? $input['memory_limit_unit']
+			: 'MB';
+		$sanitized['enable_debug_mode'] = isset( $input['enable_debug_mode'] ) ? (bool) $input['enable_debug_mode'] : false;
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize the appearance settings
+	 *
+	 * @since    1.0.0
+	 * @param    array $input Input data.
+	 * @return   array
+	 */
+	public function sanitize_appearance_settings( $input ) {
+		$sanitized = array();
+		$sanitized['disable_assets_non_form_pages'] = isset( $input['disable_assets_non_form_pages'] ) ? (bool) $input['disable_assets_non_form_pages'] : false;
+		$sanitized['custom_css'] = isset( $input['custom_css'] ) ? wp_strip_all_tags( $input['custom_css'] ) : '';
+		return $sanitized;
+	}
+
+
+
+	// ==========================================
+	// DATA MANAGEMENT FIELD RENDERS
+	// ==========================================
+
+	/**
+	 * Render the delete data on uninstall field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_delete_data_field() {
+		$options = get_option( 'connect2form_data_settings', array() );
+		$enabled = isset( $options['delete_data_on_uninstall'] ) ? $options['delete_data_on_uninstall'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_data_settings[delete_data_on_uninstall]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Delete all plugin data when uninstalling', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('WARNING: This will permanently delete all forms, submissions, and settings when the plugin is uninstalled.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the auto-delete submissions field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_auto_delete_field() {
+		$options = get_option( 'connect2form_data_settings', array() );
+		$days = isset( $options['auto_delete_submissions'] ) ? $options['auto_delete_submissions'] : 0;
+		?>
+		<input type="number" name="connect2form_data_settings[auto_delete_submissions]" value="<?php echo esc_attr( $days ); ?>" min="0" max="365" class="small-text">
+		<label><?php esc_html_e('days (0 = never delete)', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></label>
+		<p class="description">
+			<?php esc_html_e('Automatically delete form submissions older than the specified number of days.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the GDPR compliance field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_gdpr_compliance_field() {
+		$options = get_option( 'connect2form_data_settings', array() );
+		$enabled = isset( $options['gdpr_compliance'] ) ? $options['gdpr_compliance'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_data_settings[gdpr_compliance]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable GDPR compliance mode', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Adds privacy notices, data processing consent, and anonymizes IP addresses.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	// ==========================================
+	// SECURITY FIELD RENDERS
+	// ==========================================
+
+	/**
+	 * Render the rate limiting field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_rate_limiting_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$limit = isset( $options['rate_limiting'] ) ? $options['rate_limiting'] : 50;
+		?>
+		<input type="number" name="connect2form_security_settings[rate_limiting]" value="<?php echo esc_attr( $limit ); ?>" min="1" max="1000" class="small-text">
+		<label><?php esc_html_e('requests per hour per IP', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></label>
+		<p class="description">
+			<?php esc_html_e('Maximum number of form submissions allowed per IP address per hour.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the IP blocking field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_ip_blocking_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$ips = isset( $options['ip_blocking'] ) ? $options['ip_blocking'] : '';
+		?>
+		<textarea name="connect2form_security_settings[ip_blocking]" rows="5" cols="50" class="large-text"><?php echo esc_textarea( $ips ); ?></textarea>
+		<p class="description">
+			<?php esc_html_e('Enter IP addresses to block (one per line). Supports IPv4 and IPv6 addresses.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the Akismet integration field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_akismet_integration_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$enabled = isset( $options['akismet_integration'] ) ? $options['akismet_integration'] : false;
+		$akismet_available = class_exists( 'Akismet' );
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_security_settings[akismet_integration]" value="1" <?php checked( $enabled, true ); ?> <?php disabled( ! $akismet_available ); ?>>
+			<?php esc_html_e('Enable Akismet spam detection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<?php if ( ! $akismet_available ) : ?>
+			<p class="description" style="color: #d63638;">
+				<?php esc_html_e('Akismet plugin is not installed or activated.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</p>
+		<?php else : ?>
+			<p class="description">
+				<?php esc_html_e('Use Akismet to detect and block spam submissions.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</p>
+		<?php endif; ?>
+		<?php
+	}
+
+	/**
+	 * Render the custom spam rules field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_custom_spam_rules_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$rules = isset( $options['custom_spam_rules'] ) ? $options['custom_spam_rules'] : '';
+		?>
+		<textarea name="connect2form_security_settings[custom_spam_rules]" rows="5" cols="50" class="large-text"><?php echo esc_textarea( $rules ); ?></textarea>
+		<p class="description">
+			<?php esc_html_e('Custom spam detection rules (one per line). Use keywords, patterns, or regular expressions.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the file upload security field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_file_upload_security_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$level = isset( $options['file_upload_security'] ) ? $options['file_upload_security'] : 'moderate';
+		?>
+		<select name="connect2form_security_settings[file_upload_security]">
+			<option value="strict" <?php selected( $level, 'strict' ); ?>>
+				<?php esc_html_e('Strict - Only images and documents', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+			<option value="moderate" <?php selected( $level, 'moderate' ); ?>>
+				<?php esc_html_e('Moderate - Common file types', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+			<option value="lenient" <?php selected( $level, 'lenient' ); ?>>
+				<?php esc_html_e('Lenient - Most file types allowed', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+			</option>
+		</select>
+		<p class="description">
+			<?php esc_html_e('Choose the security level for file uploads.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the block suspicious agents field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_block_suspicious_agents_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$enabled = isset( $options['block_suspicious_agents'] ) ? $options['block_suspicious_agents'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_security_settings[block_suspicious_agents]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Block suspicious user agents', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Automatically block submissions from known bot user agents.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the CSRF protection field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_csrf_protection_field() {
+		$options = get_option( 'connect2form_security_settings', array() );
+		$enabled = isset( $options['enable_csrf_protection'] ) ? $options['enable_csrf_protection'] : true;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_security_settings[enable_csrf_protection]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable CSRF protection', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Protect forms against Cross-Site Request Forgery attacks.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	// ==========================================
+	// PERFORMANCE FIELD RENDERS
+	// ==========================================
+
+	/**
+	 * Render the enable caching field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_enable_caching_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$enabled = isset( $options['enable_caching'] ) ? $options['enable_caching'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_performance_settings[enable_caching]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable form caching', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Cache form HTML and reduce database queries for better performance.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the cache duration field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_cache_duration_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$duration = isset( $options['cache_duration'] ) ? $options['cache_duration'] : 60;
+		$unit = isset( $options['cache_duration_unit'] ) ? $options['cache_duration_unit'] : 'minutes';
+		?>
+		<input type="number" name="connect2form_performance_settings[cache_duration]" value="<?php echo esc_attr( $duration ); ?>" min="1" max="1440" class="small-text">
+		<select name="connect2form_performance_settings[cache_duration_unit]">
+			<option value="minutes" <?php selected( $unit, 'minutes' ); ?>><?php esc_html_e('Minutes', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></option>
+			<option value="hours" <?php selected( $unit, 'hours' ); ?>><?php esc_html_e('Hours', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></option>
+		</select>
+		<p class="description">
+			<?php esc_html_e('How long to cache form data before refreshing.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the lazy load assets field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_lazy_load_assets_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$enabled = isset( $options['lazy_load_assets'] ) ? $options['lazy_load_assets'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_performance_settings[lazy_load_assets]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Lazy load form assets', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Load CSS and JavaScript only when forms are visible on the page.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the minify assets field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_minify_assets_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$enabled = isset( $options['minify_assets'] ) ? $options['minify_assets'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_performance_settings[minify_assets]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Minify CSS and JavaScript', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Compress CSS and JavaScript files to reduce file sizes.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the database optimization field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_database_optimization_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$enabled = isset( $options['database_optimization'] ) ? $options['database_optimization'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_performance_settings[database_optimization]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable database query optimization', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Optimize database queries and use caching for better performance.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the memory limit field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_memory_limit_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$limit = isset( $options['memory_limit'] ) ? $options['memory_limit'] : 128;
+		$unit = isset( $options['memory_limit_unit'] ) ? $options['memory_limit_unit'] : 'MB';
+		?>
+		<input type="number" name="connect2form_performance_settings[memory_limit]" value="<?php echo esc_attr( $limit ); ?>" min="64" max="2048" class="small-text">
+		<select name="connect2form_performance_settings[memory_limit_unit]">
+			<option value="MB" <?php selected( $unit, 'MB' ); ?>><?php esc_html_e('MB', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></option>
+			<option value="GB" <?php selected( $unit, 'GB' ); ?>><?php esc_html_e('GB', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></option>
+		</select>
+		<p class="description">
+			<?php esc_html_e('Maximum memory usage limit for form processing.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the debug mode field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_debug_mode_field() {
+		$options = get_option( 'connect2form_performance_settings', array() );
+		$enabled = isset( $options['enable_debug_mode'] ) ? $options['enable_debug_mode'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_performance_settings[enable_debug_mode]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Enable debug mode', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Enable detailed logging and debugging information (for development only).', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	// ==========================================
+	// APPEARANCE FIELD RENDERS
+	// ==========================================
+
+	/**
+	 * Render the disable assets field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_disable_assets_field() {
+		$options = get_option( 'connect2form_appearance_settings', array() );
+		$enabled = isset( $options['disable_assets_non_form_pages'] ) ? $options['disable_assets_non_form_pages'] : false;
+		?>
+		<label>
+			<input type="checkbox" name="connect2form_appearance_settings[disable_assets_non_form_pages]" value="1" <?php checked( $enabled, true ); ?>>
+			<?php esc_html_e('Disable CSS/JS on non-form pages', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</label>
+		<p class="description">
+			<?php esc_html_e('Prevent plugin CSS and JavaScript from loading on pages without forms.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the custom CSS field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_custom_css_field() {
+		$options = get_option( 'connect2form_appearance_settings', array() );
+		$css = isset( $options['custom_css'] ) ? $options['custom_css'] : '';
+		?>
+		<textarea name="connect2form_appearance_settings[custom_css]" rows="10" cols="50" class="large-text code"><?php echo esc_textarea( $css ); ?></textarea>
+		<p class="description">
+			<?php esc_html_e('Add custom CSS to style your forms. CSS will be loaded on all pages with forms.', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+		</p>
+		<?php
+	}
+
+	// ==========================================
+	// MAINTENANCE TOOLS FIELD RENDER
+	// ==========================================
+
+	/**
+	 * Render the maintenance tools field
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_maintenance_tools_field() {
+		?>
+		<div class="connect2form-maintenance-tools">
+			<p><?php esc_html_e('Use these tools to maintain and optimize your plugin:', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></p>
+			
+			<div class="maintenance-buttons">
+				<button type="button" id="database-cleanup-btn" class="button">
+					<span class="dashicons dashicons-database"></span>
+					<?php esc_html_e('Database Cleanup', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+				</button>
+				
+				<button type="button" id="clear-cache-btn" class="button">
+					<span class="dashicons dashicons-trash"></span>
+					<?php esc_html_e('Clear All Cached Data', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+				</button>
+				
+				<button type="button" id="reset-settings-btn" class="button">
+					<span class="dashicons dashicons-undo"></span>
+					<?php esc_html_e('Reset Plugin Settings', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+				</button>
+				
+				<button type="button" id="system-health-btn" class="button">
+					<span class="dashicons dashicons-heart"></span>
+					<?php esc_html_e('System Health Check', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+				</button>
+				
+				<button type="button" id="backup-data-btn" class="button">
+					<span class="dashicons dashicons-download"></span>
+					<?php esc_html_e('Backup Plugin Data', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?>
+				</button>
+			</div>
+			
+			<div id="maintenance-results" class="maintenance-results" style="display: none;">
+				<h4><?php esc_html_e('Results:', 'connect2form-advanced-contact-form-builder-with-marketing-tools'); ?></h4>
+				<div id="maintenance-output"></div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render the settings page
+	 *
+	 * @since    1.0.0
+	 */
+	public function render_settings_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		
+		$current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'antispam';
+		$tabs = array(
+			'antispam' => __('Anti-Spam', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'recaptcha' => __('reCAPTCHA', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'data' => __('Data Management', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'security' => __('Security', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'performance' => __('Performance', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'appearance' => __('Appearance', 'connect2form-advanced-contact-form-builder-with-marketing-tools'),
+			'maintenance' => __('Maintenance', 'connect2form-advanced-contact-form-builder-with-marketing-tools')
+		);
+		?>
+		<div class="wrap">
+			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			
+			<nav class="nav-tab-wrapper">
+				<?php foreach ($tabs as $tab_key => $tab_label): ?>
+					<a href="?page=connect2form-settings&tab=<?php echo esc_attr($tab_key); ?>" 
+					   class="nav-tab <?php echo $current_tab === $tab_key ? 'nav-tab-active' : ''; ?>">
+						<?php echo esc_html($tab_label); ?>
+					</a>
+				<?php endforeach; ?>
+			</nav>
+			
+			<div class="tab-content">
+			<form action="options.php" method="post">
+				<?php
+				settings_fields( 'connect2form_settings' );
+					
+					switch ($current_tab) {
+						case 'antispam':
+							$this->render_antispam_tab();
+							break;
+						case 'recaptcha':
+							$this->render_recaptcha_tab();
+							break;
+						case 'data':
+							$this->render_data_tab();
+							break;
+						case 'security':
+							$this->render_security_tab();
+							break;
+						case 'performance':
+							$this->render_performance_tab();
+							break;
+						case 'appearance':
+							$this->render_appearance_tab();
+							break;
+						case 'maintenance':
+							$this->render_maintenance_tab();
+							break;
+						default:
+							$this->render_antispam_tab();
+					}
+					
+				submit_button();
+				?>
+			</form>
+		</div>
+		</div>
+		
+		<style>
+		.nav-tab-wrapper {
+			margin-bottom: 20px;
+		}
+		
+		.tab-content {
+			background: #fff;
+			padding: 20px;
+			border: 1px solid #ccd0d4;
+			border-top: none;
+		}
+		
+		.connect2form-settings-section {
+			margin-bottom: 30px;
+		}
+		
+		.connect2form-settings-section h2 {
+			margin-top: 0;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #eee;
+		}
+		
+		.form-table th {
+			width: 200px;
+		}
+		
+		.maintenance-tools {
+			margin: 20px 0;
+		}
+		
+		.maintenance-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin: 15px 0;
+		}
+		
+		.maintenance-buttons .button {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			min-width: 150px;
+			justify-content: center;
+		}
+		
+		.maintenance-results {
+			margin-top: 20px;
+			padding: 15px;
+			background: #f9f9f9;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			display: none;
+		}
+		
+		.maintenance-results h4 {
+			margin-top: 0;
+			color: #23282d;
+		}
+		
+		@keyframes rotation {
+			from { transform: rotate(0deg); }
+			to { transform: rotate(360deg); }
+		}
+		</style>
+		<?php
+	}
+	
+	/**
+	 * Render Anti-Spam tab
+	 */
+	private function render_antispam_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render reCAPTCHA tab
+	 */
+	private function render_recaptcha_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render Data Management tab
+	 */
+	private function render_data_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render Security tab
+	 */
+	private function render_security_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render Performance tab
+	 */
+	private function render_performance_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render Appearance tab
+	 */
+	private function render_appearance_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+	/**
+	 * Render Maintenance tab
+	 */
+	private function render_maintenance_tab() {
+		// Show all settings sections
+		do_settings_sections('connect2form_settings');
+	}
+	
+} 
